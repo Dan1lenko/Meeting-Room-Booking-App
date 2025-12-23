@@ -27,8 +27,8 @@ export const BookingCard = ({
 }: BookingCardProps) => {
   if (isEditing) {
     return (
-      <div className="bg-blue-50 p-6 rounded-3xl border-2 border-blue-400 shadow-inner space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="bg-blue-50 p-6 rounded-3xl border-2 border-blue-400 space-y-4 shadow-inner">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <Input
             label="Дата"
             type="date"
@@ -36,7 +36,7 @@ export const BookingCard = ({
             onChange={(e) =>
               setEditStates({ ...editStates, date: e.target.value })
             }
-            className="bg-white"
+            className="bg-white text-gray-900"
           />
           <Input
             label="Початок"
@@ -45,7 +45,7 @@ export const BookingCard = ({
             onChange={(e) =>
               setEditStates({ ...editStates, start: e.target.value })
             }
-            className="bg-white"
+            className="bg-white text-gray-900"
           />
           <Input
             label="Кінець"
@@ -54,31 +54,27 @@ export const BookingCard = ({
             onChange={(e) =>
               setEditStates({ ...editStates, end: e.target.value })
             }
-            className="bg-white"
+            className="bg-white text-gray-900"
           />
         </div>
-
         <Input
-          label="Тема зустрічі"
-          type="text"
-          placeholder="Введіть нову тему..."
+          label="Опис зустрічі"
           value={editStates.desc}
           onChange={(e) =>
             setEditStates({ ...editStates, desc: e.target.value })
           }
-          className="bg-white"
+          className="bg-white text-gray-900"
         />
-
-        <div className="flex gap-3 pt-2">
+        <div className="flex gap-2 pt-2">
           <button
             onClick={() => onSave(booking.id)}
-            className="bg-green-600 text-white px-6 py-2 rounded-xl font-black text-xs uppercase hover:bg-green-700 transition-all active:scale-95"
+            className="bg-green-600 text-white px-6 py-2 rounded-xl font-black text-[10px] uppercase"
           >
             Зберегти
           </button>
           <button
             onClick={onCancelEdit}
-            className="bg-gray-300 text-gray-700 px-6 py-2 rounded-xl font-black text-xs uppercase hover:bg-gray-400 transition-all active:scale-95"
+            className="bg-gray-300 text-gray-700 px-6 py-2 rounded-xl font-black text-[10px] uppercase"
           >
             Скасувати
           </button>
@@ -88,48 +84,49 @@ export const BookingCard = ({
   }
 
   return (
-    <div className="bg-gray-50 p-5 rounded-3xl border-l-[12px] border-blue-600 border border-gray-200 shadow-sm hover:bg-white transition-all">
-      <div className="flex justify-between items-start">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded-md text-[10px] font-black uppercase">
-              {booking.startTime.toDate().toLocaleDateString("uk-UA")}
-            </span>
-            <span className="text-xl font-black text-black">
-              {booking.startTime.toDate().toLocaleTimeString([], {
+    <div className="bg-white p-6 rounded-[32px] border border-gray-100 shadow-sm flex justify-between items-center group hover:shadow-md transition-all">
+      <div>
+        <div className="flex items-center gap-3 mb-1">
+          <span className="bg-blue-50 text-blue-600 px-3 py-1 rounded-full text-[10px] font-black uppercase">
+            {booking.startTime.toDate().toLocaleDateString("uk-UA")}
+          </span>
+          <span className="text-lg font-black text-gray-900">
+            {booking.startTime
+              .toDate()
+              .toLocaleTimeString([], {
                 hour: "2-digit",
                 minute: "2-digit",
               })}{" "}
-              —{" "}
-              {booking.endTime
-                .toDate()
-                .toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-            </span>
-          </div>
-          <p className="text-lg font-black text-gray-900">
-            {booking.description || "Без теми"}
-          </p>
-          <p className="text-[10px] font-bold text-gray-400 mt-2 uppercase tracking-widest">
-            Організатор: {booking.userName}
-          </p>
+            —{" "}
+            {booking.endTime
+              .toDate()
+              .toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+          </span>
         </div>
-        {isAdminOrAuthor && (
-          <div className="flex flex-col gap-2 items-end">
-            <button
-              onClick={() => onEditClick(booking)}
-              className="text-[10px] font-black text-blue-500 hover:text-blue-700 uppercase tracking-tighter"
-            >
-              РЕДАГУВАТИ
-            </button>
-            <button
-              onClick={() => onDelete(booking.id)}
-              className="text-[10px] font-black text-red-400 hover:text-red-600 uppercase tracking-tighter"
-            >
-              ВИДАЛИТИ
-            </button>
-          </div>
-        )}
+        <p className="text-xl font-bold text-gray-800 tracking-tight">
+          {booking.description}
+        </p>
+        <p className="text-[9px] font-black text-gray-400 mt-2 uppercase tracking-widest">
+          Організатор: {booking.userName}
+        </p>
       </div>
+
+      {isAdminOrAuthor && (
+        <div className="flex gap-4">
+          <button
+            onClick={() => onEditClick(booking)}
+            className="text-[10px] font-black text-blue-500 hover:text-blue-700 uppercase"
+          >
+            Редагувати
+          </button>
+          <button
+            onClick={() => onDelete(booking.id)}
+            className="text-[10px] font-black text-red-400 hover:text-red-600 uppercase"
+          >
+            Видалити
+          </button>
+        </div>
+      )}
     </div>
   );
 };

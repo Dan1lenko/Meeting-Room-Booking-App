@@ -8,6 +8,7 @@ import { Navbar } from "@/components/Navbar";
 import { BookingCard } from "@/components/BookingCard";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import toast from "react-hot-toast";
 
 export function RoomClient({ roomId }: { roomId: string }) {
   const { user } = useAuth();
@@ -38,18 +39,34 @@ export function RoomClient({ roomId }: { roomId: string }) {
   });
 
   if (!room)
-    return <div className="p-10 text-center font-black">Завантаження...</div>;
+    return (
+      <div className="p-10 text-center font-black text-black tracking-widest uppercase">
+        Завантаження...
+      </div>
+    );
 
   const isAdmin = room.ownerId === user?.uid;
+
+  const onEditClick = (b: any) => {
+    const start = b.startTime.toDate();
+    const end = b.endTime.toDate();
+    setEditingId(b.id);
+    setEditStates({
+      date: start.toISOString().split("T")[0],
+      start: start.toTimeString().slice(0, 5),
+      end: end.toTimeString().slice(0, 5),
+      desc: b.description || "",
+    });
+  };
 
   const handleBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       await addBooking(bDate, bStart, bEnd, bDesc);
+      toast.success("Успішно заброньовано!");
       setBDesc("");
-      alert("Успішно заброньовано!");
     } catch (err: any) {
-      alert(err.message);
+      toast.error(err.message || "Помилка при бронюванні");
     }
   };
 
@@ -58,9 +75,50 @@ export function RoomClient({ roomId }: { roomId: string }) {
     try {
       await addMember(inviteEmail);
       setInviteEmail("");
-      alert("Колегу додано!");
+      toast.success("Колегу додано до списку доступу");
     } catch (err: any) {
-      alert(err.message);
+      toast.error("Не вдалося додати учасника");
+    }
+  };
+
+  const onSaveBooking = async (id: string) => {
+    try {
+      await saveBooking(id, editStates);
+      setEditingId(null);
+      toast.success("Зміни збережено");
+    } catch (err) {
+      toast.error("Не вдалося оновити бронювання");
+    }
+  };
+
+  const onDeleteBooking = async (id: string) => {
+    if (confirm("Ви впевнені, що хочете видалити це бронювання?")) {
+      try {
+        await deleteBooking(id);
+        toast.success("Бронювання видалено");
+      } catch (err) {
+        toast.error("Помилка при видаленні");
+      }
+    }
+  };
+
+  const handleDeleteRoom = async () => {
+    if (
+      confirm("Ви впевнені? Це видалить кімнату та ВСІ записи зустрічей у ній.")
+    ) {
+      const loadToast = toast.loading("Очищення даних та видалення...");
+      try {
+        await deleteRoom();
+        toast.success("Кімнату та всі її дані видалено успішно! ✨", {
+          id: loadToast,
+        });
+
+        setTimeout(() => {
+          router.push("/");
+        }, 1200);
+      } catch (err: any) {
+        toast.error(err.message, { id: loadToast });
+      }
     }
   };
 
@@ -85,7 +143,7 @@ export function RoomClient({ roomId }: { roomId: string }) {
             <p className="text-gray-500 font-bold mt-1">{room.description}</p>
           </div>
           {isAdmin && (
-            <Button variant="danger" onClick={deleteRoom}>
+            <Button variant="danger" onClick={handleDeleteRoom}>
               ВИДАЛИТИ КІМНАТУ
             </Button>
           )}
@@ -104,6 +162,7 @@ export function RoomClient({ roomId }: { roomId: string }) {
                   value={bDate}
                   onChange={(e) => setBDate(e.target.value)}
                   required
+                  className="bg-white text-black"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <Input
@@ -112,6 +171,7 @@ export function RoomClient({ roomId }: { roomId: string }) {
                     value={bStart}
                     onChange={(e) => setBStart(e.target.value)}
                     required
+                    className="bg-white text-black"
                   />
                   <Input
                     label="До"
@@ -119,12 +179,14 @@ export function RoomClient({ roomId }: { roomId: string }) {
                     value={bEnd}
                     onChange={(e) => setBEnd(e.target.value)}
                     required
+                    className="bg-white text-black"
                   />
                 </div>
                 <Input
                   label="Мета зустрічі"
                   value={bDesc}
                   onChange={(e) => setBDesc(e.target.value)}
+                  className="bg-white text-black"
                 />
                 <Button fullWidth type="submit">
                   Підтвердити
@@ -170,6 +232,7 @@ export function RoomClient({ roomId }: { roomId: string }) {
             <h3 className="text-2xl font-black mb-4 uppercase text-black tracking-tighter">
               Графік бронювань
             </h3>
+
             {bookings.length === 0 ? (
               <div className="bg-white p-20 rounded-3xl border border-dashed border-gray-300 text-center text-gray-400 font-bold italic">
                 На цю кімнату ще немає записів
@@ -183,23 +246,10 @@ export function RoomClient({ roomId }: { roomId: string }) {
                   isAdminOrAuthor={user?.uid === b.userId || isAdmin}
                   editStates={editStates}
                   setEditStates={setEditStates}
-                  onEditClick={(b) => {
-                    const start = b.startTime.toDate();
-                    const end = b.endTime.toDate();
-                    setEditingId(b.id);
-                    setEditStates({
-                      date: start.toISOString().split("T")[0],
-                      start: start.toTimeString().slice(0, 5),
-                      end: end.toTimeString().slice(0, 5),
-                      desc: b.description || "",
-                    });
-                  }}
+                  onEditClick={onEditClick}
                   onCancelEdit={() => setEditingId(null)}
-                  onSave={async (id) => {
-                    await saveBooking(id, editStates);
-                    setEditingId(null);
-                  }}
-                  onDelete={deleteBooking}
+                  onSave={onSaveBooking}
+                  onDelete={onDeleteBooking}
                 />
               ))
             )}

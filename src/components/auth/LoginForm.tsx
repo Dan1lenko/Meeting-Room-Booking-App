@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import Link from "next/link";
+import toast from "react-hot-toast";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
@@ -17,9 +18,10 @@ export function LoginForm() {
     e.preventDefault();
     try {
       await signInWithEmailAndPassword(auth, email, password);
+      toast.success("З поверненням!");
       router.push("/");
-    } catch (err) {
-      alert("Помилка входу. Перевірте дані.");
+    } catch (err: any) {
+      toast.error("Неправильний email або пароль"); 
     }
   };
 
